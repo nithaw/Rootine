@@ -5,16 +5,15 @@ from features import BASE, frame_features
 CALIB_SEC = 10    # fase kalibrasi otomatis di awal
 TRIM_SEC = 1.5    # detik setelah ganti label yang tidak direkam
 
-SESSION = input("Nama sesi (contoh: sesi7_malam_kacamata): ").strip()
+SESSION = input("Nama sesi (contoh: sesi5_malam_kacamata): ").strip()
 os.makedirs("data", exist_ok=True)
 path = f"data/{SESSION}.csv"
 
-KEYS = {ord("n"): "normal", ord("d"): "distraksi", ord("s"): "mengantuk",
-        ord("m"): "miring", ord("p"): None}
+KEYS = {ord("n"): "normal", ord("d"): "distraksi", ord("s"): "mengantuk", ord("p"): None}
 label = "kalibrasi"
 label_start = time.time()
 rows = []
-counts = {"kalibrasi": 0, "normal": 0, "miring": 0, "distraksi": 0, "mengantuk": 0}
+counts = {"kalibrasi": 0, "normal": 0, "distraksi": 0, "mengantuk": 0}
 
 fm = mp.solutions.face_mesh.FaceMesh(
     max_num_faces=1, refine_landmarks=True,
@@ -34,7 +33,7 @@ try:
         face = bool(res.multi_face_landmarks)
 
         if label == "kalibrasi" and now - label_start > CALIB_SEC:
-            label, label_start = None, now
+            label, label_start = None, now          # kalibrasi selesai -> jeda
 
         ready = label is not None and (label == "kalibrasi" or now - label_start > TRIM_SEC)
 
@@ -52,9 +51,9 @@ try:
         else:
             info = f"MEREKAM: {label}"
         cv2.putText(frame, f"{info} | wajah: {'ya' if face else 'TIDAK'}", (10, 30), 0, 0.65, (0, 255, 0), 2)
-        cv2.putText(frame, str(counts), (10, 60), 0, 0.5, (0, 200, 255), 2)
-        cv2.putText(frame, "n=normal m=miring d=distraksi s=mengantuk p=jeda q=selesai",
-                    (10, h - 15), 0, 0.5, (255, 255, 255), 1)
+        cv2.putText(frame, str(counts), (10, 60), 0, 0.55, (0, 200, 255), 2)
+        cv2.putText(frame, "n=normal d=distraksi s=mengantuk p=jeda q=selesai",
+                    (10, h - 15), 0, 0.55, (255, 255, 255), 1)
         cv2.imshow("collect", frame)
 
         k = cv2.waitKey(1) & 0xFF
