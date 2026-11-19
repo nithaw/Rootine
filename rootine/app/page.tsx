@@ -1,15 +1,21 @@
 "use client"
 import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import { startSession, finishSession, stopSession } from "@/lib/sessionApi";
+import AuthButton from "@/app/components/AuthButton";
 
 export default function Home() {
   
-  const totalTime = 1500;  // 25 minutes in seconds AKA placeholder untuk testing
+  const totalTime = 10  ;  
 
   const [timeLeft, setTimeLeft] = useState(totalTime);
   const [isRunning, setIsRunning] = useState(false);
 
   const [showCamera, setShowCamera] = useState(true);  
   const videoRef = useRef<HTMLVideoElement>(null);    
+
+  // ID sesi yang lagi berjalan di database (null kalau tidak ada)
+  const sessionId = useRef<string | null>(null);
 
 
   //use effect timer
@@ -43,6 +49,15 @@ export default function Home() {
       }
     };
   }, [showCamera]);
+
+//timer habis
+  useEffect(() => {
+    if (timeLeft === 0 && sessionId.current !== null) {
+      const id = sessionId.current;
+      sessionId.current = null;
+      finishSession(id).catch((e) => console.log(e.message));
+    }
+  }, [timeLeft]);
   
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
@@ -76,12 +91,24 @@ export default function Home() {
     if (isRunning === true) {
       setIsRunning(false); 
     } else {
+      //mulai dari waktu penuh = sesi baru di database
+      if (timeLeft === totalTime) {
+        startSession(totalTime)
+          .then((id) => { sessionId.current = id; })
+          .catch((e) => console.log(e.message));
+      }
       setIsRunning(true); 
     }
   }
 
   //stop button handleStopClick
   function handleStopClick() {
+   //Stop sebelum selesai = sesi gagal (tidak dihitung total time)
+    if (sessionId.current !== null) {
+      const id = sessionId.current;
+      sessionId.current = null;
+      stopSession(id).catch((e) => console.log(e.message));
+    }
     setIsRunning(false);    
     setTimeLeft(totalTime);  
   }
@@ -124,19 +151,19 @@ export default function Home() {
 
           {/* Nav tabs */}
           <nav className="hidden md:flex items-center gap-2 text-sm">
-            <a href="#" className="px-5 py-2 rounded-full bg-[#E6EEDD] text-[#3F6F4F] font-semibold">Timer</a>
-            <a href="#" className="px-5 py-2 rounded-full text-gray-500 hover:bg-[#E6EEDD] transition-colors">Summary</a>
-            <a href="#" className="px-5 py-2 rounded-full text-gray-500 hover:bg-[#E6EEDD] transition-colors">Store</a>
+            <Link href="/" className="px-5 py-2 rounded-full bg-[#E6EEDD] text-[#3F6F4F] font-semibold">Timer</Link>
+            <Link href="/summary" className="px-5 py-2 rounded-full text-gray-500 hover:bg-[#E6EEDD] transition-colors">Summary</Link>
+            <Link href="/store" className="px-5 py-2 rounded-full text-gray-500 hover:bg-[#E6EEDD] transition-colors">Store</Link>
           </nav>
 
           {/* User */}
           <div className="flex items-center gap-3 text-sm text-gray-500">
             <span className="hidden sm:inline">Halo, Megan</span>
-            <div className="w-9 h-9 rounded-full bg-[#E6EEDD] text-[#3F6F4F] text-xs font-bold flex items-center justify-center">
+            {/* <div className="w-9 h-9 rounded-full bg-[#E6EEDD] text-[#3F6F4F] text-xs font-bold flex items-center justify-center">
               M
-            </div>
+            </div> */}
           </div>
-
+          <AuthButton />
         </header>
 
 
