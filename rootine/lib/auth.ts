@@ -14,9 +14,9 @@ export async function signOut() {
   if (error) throw new Error(error.message);
 }
 
-// OPSIONAL: sambungkan Google ke user anonim yang sedang aktif,
+// opsional:: sambungkan Google ke user anonim yang sedang aktif,
 // supaya data sesi yang sudah ada tidak hilang.
-// Butuh "Enable manual linking" aktif di Authentication > Sign In / Providers.
+// Butuh "Enable manual linking" aktif di Authentication > Sign In / Providers. ( jadi biar data kita gak hilang)
 export async function linkGoogle() {
   const { error } = await supabase.auth.linkIdentity({
     provider: "google",

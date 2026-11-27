@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 
-// Data dummy. TODO (backend): ganti dengan data dari Supabase kalau tabel coin sudah ada.
+// Data dummy
 const companions = [
   { id: "1", name: "Caro" },
   { id: "2", name: "Pipi" },
@@ -14,7 +14,7 @@ const companions = [
 
 export default function Store() {
 
-  const [coins, setCoins] = useState(50);          // TODO (backend): ambil dari database
+  const [coins, setCoins] = useState(50);          // ambil dari database nanti
   const [tab, setTab] = useState("collection");    // "collection" atau "shop"
   const [selectedId, setSelectedId] = useState("1");
 

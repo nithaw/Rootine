@@ -6,7 +6,7 @@ import AuthButton from "@/app/components/AuthButton";
 
 export default function Home() {
   
-  const totalTime = 10  ;  
+  const totalTime = 100 ;  
 
   const [timeLeft, setTimeLeft] = useState(totalTime);
   const [isRunning, setIsRunning] = useState(false);

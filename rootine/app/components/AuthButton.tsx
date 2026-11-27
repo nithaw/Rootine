@@ -23,7 +23,7 @@ export default function AuthButton() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  async function handleSignIn() {
+  async function handleSignIn() {    
     try {
       await signInWithGoogle();
     } catch (e) {
