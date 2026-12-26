@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><title>ROOTINE - demo model fokus</title>
+<style>body{font-family:system-ui;margin:16px}video{width:480px;transform:scaleX(-1);background:#000}#s{font-size:1.5rem;font-weight:600}</style>
+<!-- Jalankan dari folder opti_ml: python -m http.server 8000 lalu buka http://localhost:8000/web/demo.html -->
+<button id="go">Mulai</button> <button id="re">Kalibrasi ulang</button>
+<p id="s">Duduk normal dan lihat layar selama 10 detik setelah menekan Mulai.</p><pre id="p"></pre>
+<video id="v" autoplay playsinline muted></video>
+<script type="module">
+import { FocusSession, frameFeatures } from "./focusModel.js";
+const CDN = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+const TASK = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+const $ = id => document.getElementById(id), v = $("v");
+const model = await (await fetch("../models/focus_model.json")).json();
+const session = new FocusSession(model);
+$("re").onclick = () => session.recalibrate();
+$("go").onclick = async () => {
+  $("go").disabled = true;
+  try {
+    const { FaceLandmarker, FilesetResolver } = await import(`${CDN}/vision_bundle.mjs`);
+    const lm = await FaceLandmarker.createFromOptions(await FilesetResolver.forVisionTasks(`${CDN}/wasm`),
+      { baseOptions: { modelAssetPath: TASK }, runningMode: "VIDEO", numFaces: 1 });
+    v.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+    await v.play();
+    setInterval(() => {                         // 10x per detik sudah cukup untuk model
+      const now = performance.now(), r = lm.detectForVideo(v, now).faceLandmarks;
+      session.addFrame(now / 1000, r.length ? frameFeatures(r[0], v.videoWidth, v.videoHeight) : null);
+    }, 100);
+    setInterval(() => {
+      const o = session.status();
+      $("s").textContent = o.status;
+      $("p").textContent = JSON.stringify(o.probabilities ?? session.calibration, null, 1);
+    }, 500);
+  } catch (e) { $("s").textContent = "Gagal: " + e.message; $("go").disabled = false; }
+};
+</script></html>

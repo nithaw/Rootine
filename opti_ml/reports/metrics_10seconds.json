@@ -1,0 +1,128 @@
+{
+ "loso": {
+  "accuracy": 0.8246,
+  "macro_f1": 0.8185,
+  "n_windows": 4766
+ },
+ "loso_per_session": {
+  "sesi_ujicoba": {
+   "accuracy": 0.9027,
+   "macro_f1": 0.9012
+  },
+  "sesi_ujicoba2": {
+   "accuracy": 0.7337,
+   "macro_f1": 0.7034
+  },
+  "aceng_test_rtb": {
+   "accuracy": 0.883,
+   "macro_f1": 0.8823
+  },
+  "11-16-2026_aceng_bli_1": {
+   "accuracy": 0.7791,
+   "macro_f1": 0.7529
+  }
+ },
+ "confusion": [
+  [
+   1003,
+   331,
+   206
+  ],
+  [
+   66,
+   1491,
+   44
+  ],
+  [
+   172,
+   17,
+   1436
+  ]
+ ],
+ "report": {
+  "normal": {
+   "precision": 0.8082191780821918,
+   "recall": 0.6512987012987013,
+   "f1-score": 0.7213232650125854,
+   "support": 1540.0
+  },
+  "distraksi": {
+   "precision": 0.8107667210440457,
+   "recall": 0.9312929419113054,
+   "f1-score": 0.8668604651162791,
+   "support": 1601.0
+  },
+  "mengantuk": {
+   "precision": 0.8517200474495848,
+   "recall": 0.8836923076923077,
+   "f1-score": 0.8674116581093325,
+   "support": 1625.0
+  },
+  "accuracy": 0.824590851867394,
+  "macro avg": {
+   "precision": 0.8235686488586075,
+   "recall": 0.8220946503007714,
+   "f1-score": 0.818531796079399,
+   "support": 4766.0
+  },
+  "weighted avg": {
+   "precision": 0.8239068677598966,
+   "recall": 0.824590851867394,
+   "f1-score": 0.8200221101968547,
+   "support": 4766.0
+  }
+ },
+ "nested_loso": {
+  "accuracy": 0.8135,
+  "macro_f1": 0.8082,
+  "picks": {
+   "sesi_ujicoba": [
+    10.0,
+    false
+   ],
+   "sesi_ujicoba2": [
+    10.0,
+    false
+   ],
+   "aceng_test_rtb": [
+    10.0,
+    true
+   ],
+   "11-16-2026_aceng_bli_1": [
+    10.0,
+    false
+   ]
+  }
+ },
+ "loso_fps_15": {
+  "accuracy": 0.8258,
+  "macro_f1": 0.82
+ },
+ "loso_fps_10": {
+  "accuracy": 0.8229,
+  "macro_f1": 0.8169
+ },
+ "holdout": {
+  "accuracy": 0.7603,
+  "macro_f1": 0.7551,
+  "n_windows": 121,
+  "recall_per_label": {
+   "distraksi": [
+    1.0,
+    48
+   ],
+   "mengantuk": [
+    0.658,
+    38
+   ],
+   "miring": [
+    0.0,
+    9
+   ],
+   "normal": [
+    0.731,
+    26
+   ]
+  }
+ }
+}

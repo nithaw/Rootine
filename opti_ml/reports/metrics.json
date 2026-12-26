@@ -1,0 +1,176 @@
+{
+ "loso": {
+  "accuracy": 0.7667,
+  "macro_f1": 0.7789,
+  "n_windows": 5650
+ },
+ "loso_per_session": {
+  "sesi_ujicoba": {
+   "accuracy": 0.8308,
+   "macro_f1": 0.8237
+  },
+  "aceng_test_rtb": {
+   "accuracy": 0.7485,
+   "macro_f1": 0.7188
+  },
+  "11-16-2026_aceng_bli_1": {
+   "accuracy": 0.745,
+   "macro_f1": 0.7173
+  },
+  "Sesi1_Timothy": {
+   "accuracy": 0.6751,
+   "macro_f1": 0.685
+  },
+  "Sesi2_Timothy": {
+   "accuracy": 0.5875,
+   "macro_f1": 0.5616
+  },
+  "Sesi3_Timothy_Lockin_DB": {
+   "accuracy": 1.0,
+   "macro_f1": 1.0
+  },
+  "sesi5_timothy_lockinmm": {
+   "accuracy": 1.0,
+   "macro_f1": 1.0
+  },
+  "Sesi6_timothy_mainhp": {
+   "accuracy": 0.2867,
+   "macro_f1": 0.1485
+  },
+  "Sesi7_Timothy_distraksi": {
+   "accuracy": 0.4385,
+   "macro_f1": 0.3048
+  },
+  "sesi1_nitnit": {
+   "accuracy": 0.844,
+   "macro_f1": 0.8452
+  }
+ },
+ "confusion": [
+  [
+   1658,
+   565,
+   39
+  ],
+  [
+   501,
+   1292,
+   66
+  ],
+  [
+   108,
+   39,
+   1382
+  ]
+ ],
+ "report": {
+  "normal": {
+   "precision": 0.7313630348478165,
+   "recall": 0.7329796640141468,
+   "f1-score": 0.7321704570545374,
+   "support": 2262.0
+  },
+  "distraksi": {
+   "precision": 0.6814345991561181,
+   "recall": 0.6949973103819258,
+   "f1-score": 0.6881491344873502,
+   "support": 1859.0
+  },
+  "mengantuk": {
+   "precision": 0.9293880295897781,
+   "recall": 0.9038587311968607,
+   "f1-score": 0.916445623342175,
+   "support": 1529.0
+  },
+  "accuracy": 0.7667256637168142,
+  "macro avg": {
+   "precision": 0.7807285545312376,
+   "recall": 0.7772785685309778,
+   "f1-score": 0.7789217382946876,
+   "support": 5650.0
+  },
+  "weighted avg": {
+   "precision": 0.7685246729026116,
+   "recall": 0.7667256637168142,
+   "f1-score": 0.7675547208777935,
+   "support": 5650.0
+  }
+ },
+ "nested_loso": {
+  "accuracy": 0.7354,
+  "macro_f1": 0.7503,
+  "picks": {
+   "sesi_ujicoba": [
+    10.0,
+    true
+   ],
+   "aceng_test_rtb": [
+    10.0,
+    true
+   ],
+   "11-16-2026_aceng_bli_1": [
+    5.0,
+    true
+   ],
+   "Sesi1_Timothy": [
+    10.0,
+    true
+   ],
+   "Sesi2_Timothy": [
+    10.0,
+    true
+   ],
+   "Sesi3_Timothy_Lockin_DB": [
+    10.0,
+    false
+   ],
+   "sesi5_timothy_lockinmm": [
+    10.0,
+    false
+   ],
+   "Sesi6_timothy_mainhp": [
+    10.0,
+    true
+   ],
+   "Sesi7_Timothy_distraksi": [
+    10.0,
+    true
+   ],
+   "sesi1_nitnit": [
+    10.0,
+    true
+   ]
+  }
+ },
+ "loso_fps_15": {
+  "accuracy": 0.7646,
+  "macro_f1": 0.7769
+ },
+ "loso_fps_10": {
+  "accuracy": 0.7631,
+  "macro_f1": 0.7754
+ },
+ "holdout": {
+  "accuracy": 0.4414,
+  "macro_f1": 0.4455,
+  "n_windows": 1076,
+  "recall_per_label": {
+   "distraksi": [
+    0.504,
+    264
+   ],
+   "mengantuk": [
+    0.618,
+    275
+   ],
+   "miring": [
+    0.0,
+    264
+   ],
+   "normal": [
+    0.63,
+    273
+   ]
+  }
+ }
+}
