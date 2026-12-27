@@ -59,28 +59,31 @@ export default function Summary() {
   return (
       <div className="h-screen overflow-hidden flex flex-col bg-[#F6F9F2] text-[#263B2E]">
     
-       {/* HEADER RARGHHHHHHHHH */}
-        <header className="w-full shrink-0 px-8 md:px-20 py-4 flex items-center justify-between">
+      {/* header */}
+      <header className="w-full shrink-0 px-8 md:px-20 py-4 flex items-center justify-between border-b border-[#E3EADB]">
+        {/* logo */}
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-bold tracking-tight">rootine</h1>
+        </div>
 
-         {/* LOGO */}
-          <div className="flex items-center gap-3"> 
-            <h1 className="text-2xl font-bold tracking-tight">rootine</h1>
+        {/* navigation */}
+        <nav className="hidden md:flex items-center gap-2 text-sm">
+          <Link href="/" className="px-5 py-2 rounded-full text-gray-500 hover:bg-[#E6EEDD] transition-colors">Timer</Link>
+          <Link href="/summary" className="px-5 py-2 rounded-full bg-[#E6EEDD] text-[#3F6F4F] font-semibold">Summary</Link>
+          <Link href="/store" className="px-5 py-2 rounded-full text-gray-500 hover:bg-[#E6EEDD] transition-colors">Store</Link>        
+        </nav>
+
+        {/* account */}
+        <div className="flex items-center gap-3 text-sm text-gray-500">
+          <span className="hidden sm:flex items-center gap-1 border border-[#D5DFCB] rounded-full px-3 py-1 text-xs">
+            🔥 5  {/* TODO: Backend ambil dair database */}
+          </span>
+          <span className="hidden sm:inline">Halo, Megan</span>
+          <div className="w-9 h-9 rounded-full bg-[#E6EEDD] flex items-center justify-center text-xs font-semibold text-[#3F6F4F]">
+            JM
           </div>
-
-          {/* Nav tabs */}
-          <nav className="hidden md:flex items-center gap-2 text-sm">
-            <Link href="/" className="px-5 py-2 rounded-full text-gray-500 hover:bg-[#E6EEDD] transition-colors">Timer</Link>
-            <Link href="/summary" className="px-5 py-2 rounded-full bg-[#E6EEDD] text-[#3F6F4F] font-semibold">Summary</Link>
-            <Link href="/store" className="px-5 py-2 rounded-full text-gray-500 hover:bg-[#E6EEDD] transition-colors">Store</Link>
-          </nav>
-
-          {/* User */}
-          <div className="flex items-center gap-3 text-sm text-gray-500">
-            <span className="hidden sm:inline">Halo, Megan</span>
-          </div>
-
-        </header>
-
+        </div>
+      </header>
 
         {/* main */}
         <main className="flex-1 min-h-0 overflow-y-auto px-8 md:px-20 pb-6">
