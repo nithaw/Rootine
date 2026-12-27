@@ -18,7 +18,7 @@ export type SummaryData = {
 export type Range = "day" | "week" | "month" | "year";
 
 // Bikin user anonim kalau belum login (butuh "Allow anonymous sign-ins" aktif).
-// Nanti kalau login beneran sudah ada, fungsi ini bisa dihapus.
+// Nanti kalau login beneran udh ada, fungsi ini bisa dihapus.
 export async function ensureLogin() {
   const { data } = await supabase.auth.getSession();
   if (!data.session) {
@@ -27,7 +27,7 @@ export async function ensureLogin() {
   }
 }
 
-// Panggil saat timer mulai dari waktu penuh. Return session_id.
+// Panggil waktu timer mulai dari waktu penuh. Return session_id.
 export async function startSession(plannedSec: number, note?: string): Promise<string> {
   await ensureLogin();
   const { data, error } = await supabase.rpc("start_session", {
@@ -38,13 +38,13 @@ export async function startSession(plannedSec: number, note?: string): Promise<s
   return data as string;
 }
 
-// Panggil saat timer habis.
+// Panggil waktu timer habis.
 export async function finishSession(sessionId: string) {
   const { error } = await supabase.rpc("finish_session", { p_session_id: sessionId });
   if (error) throw new Error(error.message);
 }
 
-// Panggil saat tombol Stop ditekan sebelum waktu habis.
+// Panggil waktu tombol Stop ditekan sebelum waktu habis.
 export async function stopSession(sessionId: string) {
   const { error } = await supabase.rpc("stop_session", { p_session_id: sessionId });
   if (error) throw new Error(error.message);

@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 
+// Data dummy
 const companions = [
   { id: "1", name: "Caro", image: "/companion/Caro.png", desc: "Grows deeper the longer you focus. A perfect companion for deep work."},
   { id: "2", name: "Pipi", image: "/companion/Pipi.png", desc: "Grows deeper the longer you focus. A perfect companion for deep work." },

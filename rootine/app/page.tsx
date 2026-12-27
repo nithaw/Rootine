@@ -2,13 +2,16 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import AuthButton from "@/app/components/AuthButton";
-import TodoModal from "@/app/components/ToDo";
-import ChooseTask from "@/app/components/ChooseTask";
-import { useDailyTodos } from "@/lib/dailyToDo";
+import TodoModal from "@/app/components/TodoModal";
+import TodoPanel from "@/app/components/TodoPanel";
+import { getTodayTodo, type Task } from "@/lib/todoApi";
+import { startSession, finishSession } from "@/lib/sessionApi";
+import {supabase} from "@/lib/supabase";
 
 const DEFAULT_MINUTES = 25;
 const MIN_MINUTES = 1;
 const MAX_MINUTES = 180;
+
 
 export default function Home() {
   
@@ -26,9 +29,29 @@ export default function Home() {
   const [showCamera, setShowCamera] = useState(false);  
   const videoRef = useRef<HTMLVideoElement>(null);    
 
-  // to-do list harian (reset tiap ganti hari)
-  const { loaded, tasks, asked, addTask, toggleTask, removeTask, markAsked } = useDailyTodos();
-  const [todoOpen, setTodoOpen] = useState(false);
+  // ID sesi yang lagi berjalan di database (null kalau tidak ada)
+  const sessionId = useRef<string | null>(null);
+
+  //todo
+  const [tasks, setTasks] = useState<Task[] | null>(null); // null = hari ini belum bikin list
+  const hasTodo = tasks !== null;                          // sudah bikin list hari ini?
+  const [showPanel, setShowPanel] = useState(false);       // panel To Do Task (kanan)
+  const [showTodo, setShowTodo] = useState(false); // modal kelihatan?
+
+  // kamera disembunyikan selama modal to-do terbuka
+  const cameraVisible = showCamera && !(showTodo && !hasTodo);
+
+  // cek ke database pas halaman dibuka / pas login
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) return;
+      getTodayTodo()
+        .then((t) => { if (t) setTasks(t); else setShowTodo(true); })
+        .catch((e) => console.log(e.message));
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
 
   //use effect timer
   useEffect(() => {
@@ -43,7 +66,7 @@ export default function Home() {
   
   //use effect camera
   useEffect(() => {
-    if (showCamera === false) return;
+    if (!cameraVisible) return;
 
     let stream: MediaStream | null = null;
     let closed = false;
@@ -67,10 +90,17 @@ export default function Home() {
         stream.getTracks().forEach((track) => track.stop());
       }
     };
-  }, [showCamera]);
+  }, [cameraVisible]);
 
-  // TODO back-end: kalau timeLeft === 0, simpan sesi sebagai selesai
-
+//timer habis
+  useEffect(() => {
+    if (timeLeft === 0 && sessionId.current !== null) {
+      const id = sessionId.current;
+      sessionId.current = null;
+      finishSession(id).catch((e) => console.log(e.message));
+    }
+  }, [timeLeft]);
+  
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
     
@@ -120,27 +150,19 @@ export default function Home() {
 
 //ngehandle button handleStartPauseClick
   function handleStartPauseClick() {
-    if (isCounting) {
-      setIsRunning(false);
-      return;
+    if (isRunning === true) {
+      setIsRunning(false); 
+    } else {
+      if (!hasTodo) { setShowTodo(true); return; }
+      //mulai dari waktu penuh = sesi baru di database
+      if (timeLeft === totalTime) {
+        startSession(totalTime)
+          .then((id) => { sessionId.current = id; })
+          .catch((e) => console.log(e.message));
+      }
+      setInSession(true);
+      setIsRunning(true); 
     }
-    // sesi baru (atau sebelumnya sudah selesai): pilih task & category dulu
-    if (!inSession || timeLeft === 0) {
-      setIsChoosing(true);
-      return;
-    }
-    setIsRunning(true); // lanjut dari pause
-  }
-
-  // tombol Start Session di popup
-  function handleStartSession(taskId: string, category: string) {
-    // TODO back-end: mulai sesi baru, kirim totalTime, taskId, category
-    console.log(taskId, category); // sementara, hapus kalau back-end sudah ada
-    setIsChoosing(false);
-    setIsEditing(false);
-    setTimeLeft(totalTime);
-    setInSession(true);
-    setIsRunning(true);
   }
 
   //stop button handleStopClick
@@ -157,16 +179,18 @@ export default function Home() {
   // sesi lagi jalan / pause / selesai
   const hasSession = isRunning || timeLeft !== totalTime;
   // tanpa to-do list hari ini, tombol Start tidak muncul
-  const showControls = tasks.length > 0 || hasSession;
+  //const showControls = tasks.length > 0 || hasSession;
+  const showControls = (tasks?.length ?? 0) > 0 || hasSession;
+
 
   // muncul otomatis saat pertama kali masuk di hari itu
-  const autoAsk = loaded && !asked && !isCounting && (timeLeft === totalTime || timeLeft === 0);
-  const showTodo = todoOpen || autoAsk;
+  //const autoAsk = loaded && !asked && !isCounting && (timeLeft === totalTime || timeLeft === 0);
+  //const showTodo = todoOpen || autoAsk;
 
-  function closeTodo() {
-    markAsked();
-    setTodoOpen(false);
-  }
+  // function closeTodo() {
+  //   markAsked();
+  //   setTodoOpen(false);
+  // }
 
   //status text
   let statusText;
@@ -231,7 +255,7 @@ export default function Home() {
           {/* bulatan kecil: buka & update to-do list */}
           {showControls && (
             <button
-              onClick={() => setTodoOpen(true)}
+              onClick={() => setShowTodo(true)}
               aria-label="To-do"
               className="absolute top-4 right-8 md:right-20 w-12 h-12 rounded-full bg-[#3F6F4F] text-white hover:bg-[#335a40] flex items-center justify-center"
             >
@@ -340,7 +364,7 @@ export default function Home() {
               </div>
             ) : (
               <button
-                onClick={() => setTodoOpen(true)}
+                onClick={() => setShowTodo(true)}
                 className="mx-auto px-12 py-3 bg-[#3F6F4F] text-white text-sm font-medium rounded-full hover:bg-[#335a40] transition-colors flex items-center gap-2"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
@@ -379,28 +403,8 @@ export default function Home() {
         </footer>
 
       </div>
-        {/* ---------- TO-DO LIST ---------- */}
-      {showTodo && (
-        <TodoModal
-          tasks={tasks}
-          onAdd={addTask}
-          onToggle={toggleTask}
-          onRemove={removeTask}
-          onClose={closeTodo}
-        />
-      )}
-
-      {/* ---------- PILIH TASK & CATEGORY ---------- */}
-      {isChoosing && !showTodo && (
-        <ChooseTask
-          tasks={tasks}
-          onStart={handleStartSession}
-          onClose={() => setIsChoosing(false)}
-        />
-      )}
-
-      {/* ---------- CAMERA ---------- */}
-      {showCamera === true && (
+        {/* ---------- CAMERA ---------- */}
+      {cameraVisible && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#263B2E]/20 px-4">
           <div className="w-full max-w-xl rounded-3xl bg-[#EEF4E8] border border-[#DDE5D5] shadow-xl p-4">
 
@@ -430,6 +434,31 @@ export default function Home() {
 
           </div>
         </div>
+      )}
+
+      {/* ---------- TO-DO MODAL ---------- */}
+      {showTodo && !hasTodo && (
+        <TodoModal
+          onDone={(t) => { setTasks(t); setShowTodo(false); }}
+          onClose={() => setShowTodo(false)}
+        />
+      )}
+
+      {/* ---------- TO DO TASK PANEL (kanan) ---------- */}
+      {tasks !== null && !showPanel && (
+        <button
+          className="fixed top-24 right-6 z-40 rounded-full border bg-[#3F6F4F] text-white px-4 py-2 text-sm"
+          onClick={() => setShowPanel(true)}
+        >
+          Tasks
+        </button>
+      )}
+      {tasks !== null && showPanel && (
+        <TodoPanel
+          tasks={tasks}
+          onChange={setTasks}
+          onClose={() => setShowPanel(false)}
+        />
       )}
     </>
   );
