@@ -3,6 +3,10 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { startSession, finishSession, stopSession } from "@/lib/sessionApi";
 import AuthButton from "@/app/components/AuthButton";
+import TodoModal from "@/app/components/TodoModal";
+import TodoPanel from "@/app/components/TodoPanel";
+import { getTodayTodo, type Task } from "@/lib/todoApi";
+import {supabase} from "@/lib/supabase";
 
 export default function Home() {
   
@@ -16,6 +20,26 @@ export default function Home() {
 
   // ID sesi yang lagi berjalan di database (null kalau tidak ada)
   const sessionId = useRef<string | null>(null);
+
+  //todo
+  const [tasks, setTasks] = useState<Task[] | null>(null); // null = hari ini belum bikin list
+  const hasTodo = tasks !== null;                          // sudah bikin list hari ini?
+  const [showPanel, setShowPanel] = useState(false);       // panel To Do Task (kanan)
+  const [showTodo, setShowTodo] = useState(false); // modal kelihatan?
+
+  // kamera disembunyikan selama modal to-do terbuka
+  const cameraVisible = showCamera && !(showTodo && !hasTodo);
+
+  // cek ke database pas halaman dibuka / pas login
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) return;
+      getTodayTodo()
+        .then((t) => { if (t) setTasks(t); else setShowTodo(true); })
+        .catch((e) => console.log(e.message));
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
 
 
   //use effect timer
@@ -31,7 +55,7 @@ export default function Home() {
   
   //use effect camera
   useEffect(() => {
-    if (showCamera === false) return;
+    if (!cameraVisible) return;
 
     let stream: MediaStream | null = null;
 
@@ -48,7 +72,7 @@ export default function Home() {
         stream.getTracks().forEach((track) => track.stop());
       }
     };
-  }, [showCamera]);
+  }, [cameraVisible]);
 
 //timer habis
   useEffect(() => {
@@ -91,6 +115,7 @@ export default function Home() {
     if (isRunning === true) {
       setIsRunning(false); 
     } else {
+      if (!hasTodo) { setShowTodo(true); return; }
       //mulai dari waktu penuh = sesi baru di database
       if (timeLeft === totalTime) {
         startSession(totalTime)
@@ -225,7 +250,7 @@ export default function Home() {
 
       </div>
         {/* ---------- CAMERA ---------- */}
-      {showCamera === true && (
+      {cameraVisible && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#263B2E]/20 px-4">
           <div className="w-full max-w-xl rounded-3xl bg-[#EEF4E8] border border-[#DDE5D5] shadow-xl p-4">
 
@@ -255,6 +280,31 @@ export default function Home() {
 
           </div>
         </div>
+      )}
+
+      {/* ---------- TO-DO MODAL ---------- */}
+      {showTodo && !hasTodo && (
+        <TodoModal
+          onDone={(t) => { setTasks(t); setShowTodo(false); }}
+          onClose={() => setShowTodo(false)}
+        />
+      )}
+
+      {/* ---------- TO DO TASK PANEL (kanan) ---------- */}
+      {tasks !== null && !showPanel && (
+        <button
+          className="fixed top-24 right-6 z-40 rounded-full border bg-[#3F6F4F] text-white px-4 py-2 text-sm"
+          onClick={() => setShowPanel(true)}
+        >
+          Tasks
+        </button>
+      )}
+      {tasks !== null && showPanel && (
+        <TodoPanel
+          tasks={tasks}
+          onChange={setTasks}
+          onClose={() => setShowPanel(false)}
+        />
       )}
     </>
   );
